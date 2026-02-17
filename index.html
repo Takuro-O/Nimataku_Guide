@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>ニマタク 大会管理｜操作ガイド</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap');
+
+  :root {
+    --navy: #004E89;
+    --navy-dark: #003A6B;
+    --orange: #FF6B35;
+    --green: #10B981;
+    --yellow: #F59E0B;
+    --bg: #F0F4F8;
+    --card: #FFFFFF;
+    --text: #1A1A2E;
+    --text-sub: #6B7280;
+    --border: #E5E7EB;
+    --safe-bottom: env(safe-area-inset-bottom, 16px);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.7;
+    padding-bottom: calc(72px + var(--safe-bottom));
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== ヘッダー ===== */
+  .app-header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%);
+    color: white;
+    padding: 52px 20px 28px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .app-header::before {
+    content: '';
+    position: absolute; top: -40px; right: -40px;
+    width: 160px; height: 160px; border-radius: 50%;
+    background: rgba(255,107,53,0.15);
+  }
+  .app-header::after {
+    content: '';
+    position: absolute; bottom: -20px; left: -30px;
+    width: 100px; height: 100px; border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+  }
+  .header-badge {
+    display: inline-block;
+    background: rgba(255,107,53,0.9);
+    color: white;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 11px; font-weight: 700; letter-spacing: 2px;
+    margin-bottom: 12px;
+  }
+  .app-header h1 { font-size: 26px; font-weight: 900; line-height: 1.3; position: relative; z-index: 1; }
+  .app-header p { font-size: 12px; opacity: 0.7; margin-top: 8px; position: relative; z-index: 1; }
+
+  /* ===== ボトムナビ ===== */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+    background: white;
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding-bottom: var(--safe-bottom);
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+  }
+  .nav-btn {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 10px 4px 8px;
+    background: none; border: none; cursor: pointer;
+    color: var(--text-sub); font-family: inherit;
+    transition: color 0.2s; gap: 3px; min-height: 56px;
+  }
+  .nav-btn.active { color: var(--orange); }
+  .nav-btn .nav-icon { font-size: 20px; line-height: 1; }
+  .nav-btn .nav-label { font-size: 10px; font-weight: 700; white-space: nowrap; }
+
+  /* ===== ページ切り替え ===== */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ===== メインコンテンツ ===== */
+  .main { padding: 16px 14px; max-width: 480px; margin: 0 auto; }
+
+  /* ===== フロー概要カード ===== */
+  .hero-card {
+    background: white; border-radius: 16px; padding: 20px;
+    margin-bottom: 14px; box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+  }
+  .hero-card h2 { font-size: 15px; font-weight: 900; color: var(--navy); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+
+  .flow-steps { display: flex; flex-direction: column; }
+  .flow-item {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 12px 8px; border-bottom: 1px solid var(--border);
+    cursor: pointer; color: inherit; border-radius: 8px; margin: 0 -8px;
+    transition: background 0.15s;
+  }
+  .flow-item:last-child { border-bottom: none; }
+  .flow-item:active { background: rgba(255,107,53,0.05); }
+  .flow-num {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--orange); color: white;
+    font-weight: 900; font-size: 14px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .flow-text h3 { font-size: 14px; font-weight: 700; color: var(--navy); }
+  .flow-text p { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
+  .flow-arrow { margin-left: auto; color: var(--text-sub); font-size: 18px; align-self: center; flex-shrink: 0; }
+
+  /* ===== セクション見出し ===== */
+  .section-title { font-size: 11px; font-weight: 700; color: var(--text-sub); letter-spacing: 1.5px; margin: 20px 0 8px 4px; }
+
+  /* ===== 汎用カード ===== */
+  .card { background: white; border-radius: 16px; padding: 18px 16px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .card-title { font-size: 15px; font-weight: 900; color: var(--navy); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .card-title .icon { font-size: 19px; }
+
+  /* ===== ステップリスト ===== */
+  .steps { display: flex; flex-direction: column; gap: 14px; }
+  .step { display: flex; gap: 14px; align-items: flex-start; }
+  .step-dot {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--orange); color: white;
+    font-weight: 900; font-size: 13px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;
+  }
+  .step-body h3 { font-size: 14px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+  .step-body p, .step-body li { font-size: 13px; color: #374151; line-height: 1.75; }
+
+  /* ===== インフォボックス ===== */
+  .info { background: #EFF6FF; border-left: 3px solid var(--navy); border-radius: 0 10px 10px 0; padding: 11px 13px; margin-top: 10px; font-size: 13px; color: #374151; }
+  .info strong { color: var(--navy); display: block; font-size: 11px; margin-bottom: 3px; }
+  .warn { background: #FFFBEB; border-left: 3px solid var(--yellow); border-radius: 0 10px 10px 0; padding: 11px 13px; margin-top: 10px; font-size: 13px; color: #374151; }
+  .warn strong { color: #B45309; display: block; font-size: 11px; margin-bottom: 3px; }
+  .good { background: #ECFDF5; border-left: 3px solid var(--green); border-radius: 0 10px 10px 0; padding: 11px 13px; margin-top: 10px; font-size: 13px; color: #374151; }
+  .good strong { color: #047857; display: block; font-size: 11px; margin-bottom: 3px; }
+
+  /* ===== テーブル ===== */
+  .tbl-wrap { overflow-x: auto; margin-top: 12px; border-radius: 10px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 220px; }
+  th { background: var(--navy); color: white; padding: 9px 11px; text-align: left; font-weight: 700; font-size: 11px; }
+  td { padding: 9px 11px; border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.6; }
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) td { background: #F8FAFC; }
+
+  /* ===== コード ===== */
+  code { background: #F1F5F9; border: 1px solid #E2E8F0; padding: 2px 6px; border-radius: 4px; font-family: 'Courier New', monospace; font-size: 12px; color: #C0392B; }
+
+  /* ===== リスト ===== */
+  ul.list { list-style: none; display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+  ul.list li { padding-left: 16px; position: relative; font-size: 13px; color: #374151; }
+  ul.list li::before { content: '▸'; color: var(--orange); position: absolute; left: 0; top: 2px; font-size: 11px; }
+
+  /* ===== フェーズ詳細ヘッダー ===== */
+  .phase-header {
+    background: linear-gradient(135deg, var(--navy), var(--navy-dark));
+    color: white; border-radius: 16px; padding: 18px 16px;
+    margin-bottom: 14px; display: flex; align-items: center; gap: 14px;
+  }
+  .phase-num {
+    width: 46px; height: 46px; border-radius: 12px;
+    background: rgba(255,255,255,0.15); border: 2px solid rgba(255,255,255,0.3);
+    display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0;
+  }
+  .phase-header h2 { font-size: 17px; font-weight: 900; }
+  .phase-header p { font-size: 11px; opacity: 0.7; margin-top: 3px; }
+
+  /* ===== 戻るボタン ===== */
+  .back-row {
+    display: flex; align-items: center; gap: 6px;
+    padding: 14px 0 6px; cursor: pointer;
+    color: var(--orange); font-size: 14px; font-weight: 700;
+  }
+
+  /* ===== FAQ アコーディオン ===== */
+  .faq-item { background: white; border-radius: 12px; margin-bottom: 8px; overflow: hidden; box-shadow: 0 1px 6px rgba(0,0,0,0.05); }
+  .faq-q {
+    width: 100%; background: none; border: none; padding: 16px;
+    text-align: left; font-family: inherit; font-size: 13.5px; font-weight: 700;
+    color: var(--navy); cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .faq-q span { flex: 1; }
+  .faq-chevron { font-size: 14px; color: var(--text-sub); transition: transform 0.25s; flex-shrink: 0; }
+  .faq-item.open .faq-chevron { transform: rotate(180deg); }
+  .faq-a { display: none; padding: 12px 16px 16px; font-size: 13px; color: #374151; line-height: 1.75; border-top: 1px solid var(--border); }
+  .faq-item.open .faq-a { display: block; }
+
+  /* ===== 計算カード ===== */
+  .calc-card { background: #F8FAFC; border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 10px; }
+  .calc-card h3 { font-size: 13.5px; font-weight: 700; color: var(--navy); margin-bottom: 7px; }
+  .calc-card p { font-size: 13px; color: #374151; line-height: 1.7; }
+  .calc-card .formula { font-size: 12.5px; background: white; border: 1px solid #E2E8F0; border-radius: 8px; padding: 8px 12px; margin-top: 8px; color: var(--navy); font-weight: 700; }
+
+  /* ===== アニメーション ===== */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .page.active .main > * { animation: fadeUp 0.22s ease-out both; }
+  .page.active .main > *:nth-child(1) { animation-delay: 0.02s; }
+  .page.active .main > *:nth-child(2) { animation-delay: 0.06s; }
+  .page.active .main > *:nth-child(3) { animation-delay: 0.10s; }
+  .page.active .main > *:nth-child(4) { animation-delay: 0.14s; }
+  .page.active .main > *:nth-child(5) { animation-delay: 0.18s; }
+
+  #phase-detail { display: none; }
+  #phase-detail.active { display: block; }
+</style>
+</head>
+<body>
+
+<!-- ヘッダー -->
+<div class="app-header">
+  <div class="header-badge">操 作 ガ イ ド</div>
+  <h1>🏓 ニマタク<br>大会管理システム</h1>
+  <p>大会登録から精算まで 7ステップで完結</p>
+</div>
+
+<!-- ===== ホーム ===== -->
+<div id="page-home" class="page active">
+  <div class="main">
+    <div class="hero-card">
+      <h2>📋 全体の流れ</h2>
+      <div class="flow-steps">
+        <div class="flow-item" onclick="showPhaseDetail(1)">
+          <div class="flow-num">1</div>
+          <div class="flow-text"><h3>📋 大会登録</h3><p>名前・日付・種別・会場を入力</p></div>
+          <div class="flow-arrow">›</div>
+        </div>
+        <div class="flow-item" onclick="showPhaseDetail(2)">
+          <div class="flow-num">2</div>
+          <div class="flow-text"><h3>💰 費用設定</h3><p>参加費と協会登録費を設定</p></div>
+          <div class="flow-arrow">›</div>
+        </div>
+        <div class="flow-item" onclick="showPhaseDetail(3)">
+          <div class="flow-num">3</div>
+          <div class="flow-text"><h3>📢 案内文作成</h3><p>自動生成された案内文をコピー</p></div>
+          <div class="flow-arrow">›</div>
+        </div>
+        <div class="flow-item" onclick="showPhaseDetail(4)">
+          <div class="flow-num">4</div>
+          <div class="flow-text"><h3>✅ メンバー選択</h3><p>参加者をチェックで選ぶ</p></div>
+          <div class="flow-arrow">›</div>
+        </div>
+        <div class="flow-item" onclick="showPhaseDetail(5)">
+          <div class="flow-num">5</div>
+          <div class="flow-text"><h3>👥 チーム編成</h3><p>チーム・ペアを組む</p></div>
+          <div class="flow-arrow">›</div>
+        </div>
+        <div class="flow-item" onclick="showPhaseDetail(6)">
+          <div class="flow-num">6</div>
+          <div class="flow-text"><h3>🏅 成績 &amp; 打ち上げ</h3><p>結果記録と打ち上げ費用を入力</p></div>
+          <div class="flow-arrow">›</div>
+        </div>
+        <div class="flow-item" onclick="showPhaseDetail(7)">
+          <div class="flow-num">7</div>
+          <div class="flow-text"><h3>💴 精算</h3><p>精算リスト・メッセージ・画像を生成</p></div>
+          <div class="flow-arrow">›</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">アプリについて</div>
+    <div class="card">
+      <div class="card-title"><span class="icon">💾</span>データ保存</div>
+      <p style="font-size:13px;color:#374151;">入力データはブラウザに自動保存されます。同じブラウザ・端末なら閉じても再開できます。</p>
+      <div class="warn">
+        <strong>⚠️ 注意</strong>
+        キャッシュ削除でデータが消えます。プライベートモードでは保存されません。
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== メンバー管理 ===== -->
+<div id="page-members" class="page">
+  <div class="main">
+    <div class="card">
+      <div class="card-title"><span class="icon">👥</span>メンバー管理</div>
+      <p style="font-size:13px;color:#374151;">チームメンバーをあらかじめ登録しておくと、大会ごとに参加者を選ぶだけで完結します。</p>
+      <div class="steps" style="margin-top:16px;">
+        <div class="step">
+          <div class="step-dot">1</div>
+          <div class="step-body"><h3>メンバー管理を開く</h3><p>トップ画面の「👥 メンバー管理」ボタンをタップします。</p></div>
+        </div>
+        <div class="step">
+          <div class="step-dot">2</div>
+          <div class="step-body"><h3>メンバーを追加する</h3><p>テキスト欄に名前を入力し「➕ 追加」ボタンをタップします。<br>例：<code>生越 拓郎</code></p></div>
+        </div>
+        <div class="step">
+          <div class="step-dot">3</div>
+          <div class="step-body"><h3>編集・削除する</h3><p>「✏️ 編集」で名前変更、「🗑️ 削除」で削除できます。</p></div>
+        </div>
+      </div>
+      <div class="info" style="margin-top:16px;">
+        <strong>💡 初期登録メンバー（19名）</strong>
+        生越・永成・小橋・榎本・鎌迫・岡田・岡畑・原田・蒔田・高崎・篠原・金井・佐々木・住江・田邊・引本・村田・澤田・奥村
+      </div>
+      <div class="warn">
+        <strong>⚠️ メンバー削除について</strong>
+        削除したメンバーは過去の大会データに影響する場合があります。名前変更は問題ありません。
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 費用計算 ===== -->
+<div id="page-calc" class="page">
+  <div class="main">
+    <div class="card">
+      <div class="card-title"><span class="icon">🧮</span>費用の計算ルール</div>
+      <p style="font-size:13px;color:#374151;">全種別共通で<strong>練習ボール代 200円/人</strong>が自動加算されます。</p>
+    </div>
+
+    <div class="section-title">種別ごとの計算方法</div>
+
+    <div class="calc-card">
+      <h3>🎯 シングルス</h3>
+      <p>1人あたりの参加費を直接設定します。</p>
+      <div class="formula">1人分 ＝ 参加費 ＋ 200円 ＋ 協会登録費</div>
+    </div>
+    <div class="calc-card">
+      <h3>🏓 ダブルス</h3>
+      <p>1組あたりの参加費を2名で割って計算します。</p>
+      <div class="formula">1人分 ＝ 1組参加費 ÷ 2 ＋ 200円 ＋ 協会登録費</div>
+      <p style="font-size:12px;color:#6B7280;margin-top:6px;">例）1組2,000円・8名参加 → 1,000円＋200円＝1,200円</p>
+    </div>
+    <div class="calc-card">
+      <h3>👫 2人団体</h3>
+      <p>実際のチーム数で計算します。</p>
+      <div class="formula">1人分 ＝ チーム数 × 1チーム参加費 ÷ 参加人数 ＋ 200円 ＋ 協会登録費</div>
+    </div>
+    <div class="calc-card">
+      <h3>🏆 4人団体</h3>
+      <p>参加人数によって1チームの人数（4〜6人）が変わるため、按分額も変動します。案内文では概算レンジで表示し、確定後に正確な金額を通知します。</p>
+      <div class="tbl-wrap" style="margin-top:10px;">
+        <table>
+          <tr><th>参加人数</th><th>チーム数</th></tr>
+          <tr><td>4〜6人</td><td>1チーム</td></tr>
+          <tr><td>8〜11人</td><td>2チーム</td></tr>
+          <tr><td>12人〜</td><td>3チーム以上</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="calc-card">
+      <h3>🎉 打ち上げ費用</h3>
+      <p>打ち上げ参加者ごとに個別に金額を設定します。大会費用とは別に精算リストへ加算されます。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FAQ ===== -->
+<div id="page-faq" class="page">
+  <div class="main">
+    <div class="section-title">よくある質問</div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <button class="faq-q"><span>途中で間違えた場合は？</span><span class="faq-chevron">▾</span></button>
+      <div class="faq-a">上部のステップインジケーターをタップするか「戻る」ボタンで前のフェーズに戻って修正できます。「保存して戻る」でトップに戻り、大会カードをタップすれば再開できます。</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <button class="faq-q"><span>データが消えてしまった場合は？</span><span class="faq-chevron">▾</span></button>
+      <div class="faq-a">ブラウザのキャッシュ・履歴削除を行うとデータが失われます。シークレットモードでは保存されません。精算後は画像や精算文をコピーして別途保管しておくと安心です。</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <button class="faq-q"><span>精算文のコピーが失敗する場合は？</span><span class="faq-chevron">▾</span></button>
+      <div class="faq-a">ブラウザのクリップボードへのアクセス許可が必要です。ブラウザの設定でこのページへの許可をオンにしてください。それでもダメな場合は精算文を長押し→全選択→コピーしてください。</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <button class="faq-q"><span>大会を削除すると元に戻せますか？</span><span class="faq-chevron">▾</span></button>
+      <div class="faq-a">削除した大会は元に戻せません。精算が完了してから削除することをおすすめします。</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <button class="faq-q"><span>別のスマホからでも使えますか？</span><span class="faq-chevron">▾</span></button>
+      <div class="faq-a">データはブラウザに保存されているため、別の端末・ブラウザではデータを共有できません。同じ端末の同じブラウザからアクセスしてください。</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <button class="faq-q"><span>大会種別はあとから変更できますか？</span><span class="faq-chevron">▾</span></button>
+      <div class="faq-a">フェーズ1に戻れば変更できます。ただし費用計算・チーム編成がやり直しになる場合があります。参加者確定前に種別を決めておくことをおすすめします。</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <button class="faq-q"><span>打ち上げがない場合は？</span><span class="faq-chevron">▾</span></button>
+      <div class="faq-a">フェーズ6は省略できます。何も入力せずに「次へ：精算」を押すと、大会費用のみで精算が進みます。</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <button class="faq-q"><span>精算画像はどこに保存されますか？</span><span class="faq-chevron">▾</span></button>
+      <div class="faq-a">「💾 ダウンロード」をタップするとスマートフォンのダウンロードフォルダまたは写真アプリに保存されます。保存先はブラウザ・端末の設定によって異なります。</div>
+    </div>
+
+    <div class="section-title" style="margin-top:20px;">注意事項</div>
+    <div class="card">
+      <ul class="list">
+        <li>データはブラウザに保存。キャッシュ削除で消えます</li>
+        <li>大会の削除は取り消しできません</li>
+        <li>大会種別変更は費用計算に影響します</li>
+        <li>別の端末・ブラウザではデータを共有できません</li>
+        <li>プライベート（シークレット）モードでは保存されません</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ===== フェーズ詳細（動的） ===== -->
+<div id="phase-detail">
+  <div class="main" id="phase-detail-content"></div>
+</div>
+
+<!-- ===== ボトムナビゲーション ===== -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="showPage('home')" id="nav-home">
+    <span class="nav-icon">🏠</span><span class="nav-label">ホーム</span>
+  </button>
+  <button class="nav-btn" onclick="showPage('members')" id="nav-members">
+    <span class="nav-icon">👥</span><span class="nav-label">メンバー</span>
+  </button>
+  <button class="nav-btn" onclick="showPage('calc')" id="nav-calc">
+    <span class="nav-icon">🧮</span><span class="nav-label">費用計算</span>
+  </button>
+  <button class="nav-btn" onclick="showPage('faq')" id="nav-faq">
+    <span class="nav-icon">❓</span><span class="nav-label">FAQ</span>
+  </button>
+</nav>
+
+<script>
+const phases = {
+  1: {
+    icon: '📋', title: '大会登録', desc: 'フェーズ 1',
+    html: `
+      <div class="steps">
+        <div class="step"><div class="step-dot">1</div><div class="step-body"><h3>「＋ 新しい大会を登録」をタップ</h3><p>トップ画面上部のオレンジボタンをタップするとフェーズ1が開きます。</p></div></div>
+        <div class="step"><div class="step-dot">2</div><div class="step-body"><h3>大会名を入力する<span style="color:var(--orange)"> ＊必須</span></h3><p>例：<code>令和7年度 茨木市卓球大会</code></p></div></div>
+        <div class="step"><div class="step-dot">3</div><div class="step-body"><h3>開催日を選択する<span style="color:var(--orange)"> ＊必須</span></h3><p>カレンダーから日付を選択します。</p></div></div>
+        <div class="step"><div class="step-dot">4</div><div class="step-body"><h3>大会種別を選択する<span style="color:var(--orange)"> ＊必須</span></h3>
+          <div class="tbl-wrap" style="margin-top:8px;"><table>
+            <tr><th>種別</th><th>内容</th></tr>
+            <tr><td>シングルス</td><td>個人戦</td></tr>
+            <tr><td>ダブルス</td><td>2人ペア戦</td></tr>
+            <tr><td>2人団体</td><td>2人1チームの団体戦</td></tr>
+            <tr><td>4人団体（複2単2）</td><td>4〜6人1チーム</td></tr>
+            <tr><td>4人団体（複1単4）</td><td>4〜6人1チーム</td></tr>
+          </table></div>
+        </div></div>
+        <div class="step"><div class="step-dot">5</div><div class="step-body"><h3>場所・開会式時刻を入力する（任意）</h3><p>例：<code>茨木市総合体育館</code>　開会式：<code>09:30</code><br>フェーズ3の案内文に自動反映されます。</p></div></div>
+        <div class="step"><div class="step-dot">6</div><div class="step-body"><h3>「次へ：費用設定」をタップ</h3></div></div>
+      </div>`
+  },
+  2: {
+    icon: '💰', title: '費用設定', desc: 'フェーズ 2',
+    html: `
+      <div class="info"><strong>💡 自動加算</strong>練習ボール代（200円/人）は全員に自動で加算されます。</div>
+      <div class="steps" style="margin-top:16px;">
+        <div class="step"><div class="step-dot">1</div><div class="step-body"><h3>参加費を入力する</h3>
+          <div class="tbl-wrap" style="margin-top:8px;"><table>
+            <tr><th>種別</th><th>入力内容</th></tr>
+            <tr><td>シングルス</td><td>1名あたりの参加費</td></tr>
+            <tr><td>ダブルス</td><td>1組あたりの参加費</td></tr>
+            <tr><td>2人団体</td><td>1チームあたりの参加費</td></tr>
+            <tr><td>4人団体</td><td>1チームあたりの参加費</td></tr>
+          </table></div>
+        </div></div>
+        <div class="step"><div class="step-dot">2</div><div class="step-body"><h3>協会登録費を入力する（任意）</h3><p>市の協会に登録費がかかる場合のみ入力。不要なら空欄でOK。</p></div></div>
+        <div class="step"><div class="step-dot">3</div><div class="step-body"><h3>「次へ：案内作成」をタップ</h3></div></div>
+      </div>`
+  },
+  3: {
+    icon: '📢', title: '案内文作成', desc: 'フェーズ 3',
+    html: `
+      <div class="steps">
+        <div class="step"><div class="step-dot">1</div><div class="step-body"><h3>案内文を確認する</h3><p>大会名・日時・会場・費用概算が入った案内文が自動生成されます。</p></div></div>
+        <div class="step"><div class="step-dot">2</div><div class="step-body"><h3>「📋 案内文をコピー」をタップ</h3><p>LINEグループ等にそのまま貼り付けて送信できます。</p></div></div>
+        <div class="step"><div class="step-dot">3</div><div class="step-body"><h3>「次へ：メンバー選択」をタップ</h3><p>参加者確定後にフェーズ4へ進みます。</p></div></div>
+      </div>
+      <div class="info" style="margin-top:16px;"><strong>💡 4人団体の費用表示</strong>案内文では概算レンジで表示されます。確定後に再連絡する旨が自動で補足されます。</div>`
+  },
+  4: {
+    icon: '✅', title: '参加メンバー選択', desc: 'フェーズ 4',
+    html: `
+      <div class="steps">
+        <div class="step"><div class="step-dot">1</div><div class="step-body"><h3>参加メンバーにチェックを入れる</h3><p>グローバルメンバーリストが表示されます。参加するメンバーのチェックボックスをタップするだけで登録されます。</p></div></div>
+        <div class="step"><div class="step-dot">2</div><div class="step-body"><h3>選択を確認する</h3><p>チェックは即座に保存されます。取り消しは再タップしてください。</p></div></div>
+        <div class="step"><div class="step-dot">3</div><div class="step-body"><h3>「次へ：チーム/ペア編成」をタップ</h3></div></div>
+      </div>
+      <div class="warn" style="margin-top:16px;"><strong>⚠️ 人数の目安</strong>ダブルス・2人団体は2の倍数、4人団体は4〜6人が1チームの編成単位です。</div>`
+  },
+  5: {
+    icon: '👥', title: 'チーム／ペア編成', desc: 'フェーズ 5',
+    html: `
+      <div class="steps">
+        <div class="step"><div class="step-dot">1</div><div class="step-body"><h3>編成画面を確認する</h3><p>大会種別に応じた編成フォームが表示されます。シングルスの場合は確認のみです。</p></div></div>
+        <div class="step"><div class="step-dot">2</div><div class="step-body"><h3>チーム・ペアを組む</h3><p>各チーム・ペアにメンバーを割り当てます。チーム数は参加人数から自動計算されます。</p></div></div>
+        <div class="step"><div class="step-dot">3</div><div class="step-body"><h3>「次へ：成績記録」をタップ</h3></div></div>
+      </div>
+      <div class="tbl-wrap" style="margin-top:16px;"><table>
+        <tr><th>種別</th><th>編成ルール</th></tr>
+        <tr><td>シングルス</td><td>編成なし（個人参加）</td></tr>
+        <tr><td>ダブルス</td><td>2人1組でペアを組む</td></tr>
+        <tr><td>2人団体</td><td>2人1チーム</td></tr>
+        <tr><td>4人団体</td><td>4〜6人で1チーム</td></tr>
+      </table></div>`
+  },
+  6: {
+    icon: '🏅', title: '成績記録 & 打ち上げ', desc: 'フェーズ 6',
+    html: `
+      <div class="good"><strong>✅ どちらも省略OK</strong>成績記録も打ち上げ費用も任意です。精算のみの場合はそのまま「次へ」を押してください。</div>
+      <div class="steps" style="margin-top:16px;">
+        <div class="step"><div class="step-dot">1</div><div class="step-body"><h3>成績を入力する（任意）</h3><p>入賞者や成績を記録できます。省略する場合はそのまま次へ進んでください。</p></div></div>
+        <div class="step"><div class="step-dot">2</div><div class="step-body"><h3>打ち上げ参加者と費用を入力する（任意）</h3><p>打ち上げ参加者にチェックを入れ、各自の負担金額と備考（例：幹事なので500円引き）を入力します。</p></div></div>
+        <div class="step"><div class="step-dot">3</div><div class="step-body"><h3>「次へ：精算」をタップ</h3></div></div>
+      </div>`
+  },
+  7: {
+    icon: '💴', title: '精算', desc: 'フェーズ 7',
+    html: `
+      <div class="steps">
+        <div class="step"><div class="step-dot">1</div><div class="step-body"><h3>精算リストを確認する</h3><p>参加人数・合計金額・1人あたりの請求額が表示されます。打ち上げ参加者は大会費用＋打ち上げ費用の合計が表示されます。</p></div></div>
+        <div class="step"><div class="step-dot">2</div><div class="step-body"><h3>支払い済みをマークする</h3><p>精算リストのメンバーをタップすると「✓」が付きます。再タップで解除できます。</p></div></div>
+        <div class="step"><div class="step-dot">3</div><div class="step-body"><h3>「📋 精算文をコピー」してLINEで送る</h3><p>クリップボードにコピーされます。LINEグループに貼り付けて送信します。</p></div></div>
+        <div class="step"><div class="step-dot">4</div><div class="step-body"><h3>精算画像を生成・ダウンロード（任意）</h3><p>「🖼️ 画像を生成」で氏名と金額の一覧画像が作成されます。「💾 ダウンロード」でスマートフォンに保存できます。</p></div></div>
+        <div class="step"><div class="step-dot">5</div><div class="step-body"><h3>「✅ 大会完了」をタップ</h3><p>完了済みにしてトップ画面に戻ります。</p></div></div>
+      </div>
+      <div class="good" style="margin-top:16px;"><strong>✅ 精算画像について</strong>参加人数に応じて1〜4列のグリッドで自動調整。支払い済みメンバーには薄緑背景と✓マークが表示されます。</div>`
+  }
+};
+
+let currentPage = 'home';
+
+function showPage(page) {
+  document.getElementById('phase-detail').classList.remove('active');
+  document.getElementById('phase-detail').style.display = 'none';
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.getElementById('nav-' + page).classList.add('active');
+  currentPage = page;
+  window.scrollTo(0, 0);
+}
+
+function showPhaseDetail(num) {
+  const data = phases[num];
+  if (!data) return;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const detail = document.getElementById('phase-detail');
+  const content = document.getElementById('phase-detail-content');
+  content.innerHTML = `
+    <div onclick="backFromDetail()" class="back-row">‹ 戻る</div>
+    <div class="phase-header">
+      <div class="phase-num">${data.icon}</div>
+      <div><div style="font-size:11px;opacity:0.65;letter-spacing:1px;">${data.desc}</div><h2>${data.title}</h2></div>
+    </div>
+    <div class="card">${data.html}</div>
+  `;
+  detail.style.display = 'block';
+  detail.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function backFromDetail() {
+  document.getElementById('phase-detail').classList.remove('active');
+  document.getElementById('phase-detail').style.display = 'none';
+  document.getElementById('page-' + currentPage).classList.add('active');
+  document.getElementById('nav-' + currentPage).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function toggleFaq(el) { el.classList.toggle('open'); }
+</script>
+</body>
+</html>
